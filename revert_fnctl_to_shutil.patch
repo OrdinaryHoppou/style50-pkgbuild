@@ -1,57 +1,3 @@
-diff --git a/revert_fnctl_to_shutil.patch b/revert_fnctl_to_shutil.patch
-new file mode 100644
-index 0000000..b25907b
---- /dev/null
-+++ b/revert_fnctl_to_shutil.patch
-@@ -0,0 +1,48 @@
-+diff --git a/style50/_api.py b/style50/_api.py
-+index 8d9d96b..67ae9ba 100644
-+--- a/style50/_api.py
-++++ b/style50/_api.py
-+@@ -12,6 +12,7 @@ import struct
-+ import subprocess
-+ import sys
-+ import tempfile
-++import shutil
-+ from termios import TIOCGWINSZ
-+ 
-+ import icdiff
-+@@ -26,27 +27,16 @@ __all__ = ["Style50", "StyleCheck", "Error"]
-+ 
-+ def get_terminal_size(fallback=(80, 24)):
-+     """
-+-    Return tuple containing columns and rows of controlling terminal, trying harder
-+-    than shutil.get_terminal_size to find a tty before returning fallback.
-+-
-+-    Theoretically, stdout, stderr, and stdin could all be different ttys that could
-+-    cause us to get the wrong measurements (instead of using the fallback) but the much more
-+-    common case is that IO is piped.
-++    Return tuple containing columns and rows of controlling terminal.
-+     """
-+-    for stream in [sys.__stdout__, sys.__stderr__, sys.__stdin__]:
-+-        try:
-+-            # Make WINSIZE call to terminal
-+-            data = fcntl.ioctl(stream.fileno(), TIOCGWINSZ, b"\x00\x00\00\x00")
-+-        except OSError:
-+-            pass
-+-        else:
-+-            # Unpack two shorts from ioctl call
-+-            lines, columns = struct.unpack("hh", data)
-+-            break
-+-    else:
-+-        columns, lines = fallback
-+ 
-+-    return columns, lines
-++    try:
-++        size = shutil.get_terminal_size()
-++        columns = size.columns
-++        lines = size.lines
-++        return (columns, lines)
-++    except OSError:
-++        return fallback
-+ 
-+ 
-+ COLUMNS, LINES = get_terminal_size()
 diff --git a/style50/_api.py b/style50/_api.py
 index 8d9d96b..7e90054 100644
 --- a/style50/_api.py
@@ -72,7 +18,7 @@ index 8d9d96b..7e90054 100644
  import subprocess
  import sys
 @@ -26,27 +26,16 @@ __all__ = ["Style50", "StyleCheck", "Error"]
- 
+
  def get_terminal_size(fallback=(80, 24)):
      """
 -    Return tuple containing columns and rows of controlling terminal, trying harder
@@ -95,7 +41,7 @@ index 8d9d96b..7e90054 100644
 -            break
 -    else:
 -        columns, lines = fallback
- 
+
 -    return columns, lines
 +    try:
 +        size = shutil.get_terminal_size()
@@ -104,6 +50,6 @@ index 8d9d96b..7e90054 100644
 +        return (columns, lines)
 +    except OSError:
 +        return fallback
- 
- 
+
+
  COLUMNS, LINES = get_terminal_size()
