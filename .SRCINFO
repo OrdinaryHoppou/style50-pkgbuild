@@ -13,13 +13,13 @@ pkgbase = python-style50
 	depends = autopep8
 	depends = clang
 	depends = python-cssbeautifier
-	depends = python-djhtml
 	depends = python-jsbeautifier
 	depends = python-magic
 	depends = python-pycodestyle
 	depends = python-sqlparse
 	depends = python-termcolor
 	depends = python-jinja
+	optdepends = python-djhtml: Django/Jinja template style checking
 	source = https://files.pythonhosted.org/packages/source/s/style50/style50-3.0.0.tar.gz
 	sha256sums = 225ab8fa0deabd4d157d64442cbbcc6d6d8ded538a4c9af8402db0f233d5a99f
 
